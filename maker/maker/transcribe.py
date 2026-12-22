@@ -11,11 +11,11 @@ Steps:
 """
 
 import argparse
-import json
 import re
 import sys
 from pathlib import Path
 
+from maker.files import write_json_atomic
 from maker.settings import WORK_ROOT, load_settings
 from maker.video import MakerError, check_lecture_id, check_tools, lecture_id_from_path, run
 
@@ -140,10 +140,7 @@ def transcribe_video(video, lecture_id=None, model="base", language="", word_tim
         "wordTimestamps": word_timestamps,
         "segments": segments,
     }
-    out = out_dir / "transcript.json"
-    temp = out.with_name("transcript.partial.json")
-    temp.write_text(json.dumps(transcript, indent=2, ensure_ascii=False), encoding="utf-8")
-    temp.replace(out)
+    out = write_json_atomic(out_dir / "transcript.json", transcript)
 
     minutes = segments[-1]["end"] / 60
     print(f"3/3 Saved {len(segments)} segments (about {minutes:.1f} minutes of speech) to {out}")

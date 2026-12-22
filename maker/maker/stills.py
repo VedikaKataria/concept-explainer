@@ -25,6 +25,7 @@ from pathlib import Path
 
 import numpy as np
 
+from maker.files import write_json_atomic
 from maker.settings import WORK_ROOT, load_settings
 from maker.video import MakerError, check_lecture_id, check_tools, lecture_id_from_path, run, video_duration
 
@@ -176,10 +177,7 @@ def extract_stills(video, lecture_id=None, interval=2.0, change_threshold=0.02, 
                      "settleSamples": settle_samples, "maxGapSeconds": max_gap_seconds},
         "stills": stills,
     }
-    out = out_dir / "stills.json"
-    temp = out.with_name("stills.partial.json")
-    temp.write_text(json.dumps(record, indent=2), encoding="utf-8")
-    temp.replace(out)
+    out = write_json_atomic(out_dir / "stills.json", record)
     print(f"Saved {len(stills)} stills to {stills_dir}")
     return out
 

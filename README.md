@@ -52,6 +52,17 @@ pip install -r requirements.txt
 pytest
 ```
 
+**All maker steps in one command.** It can be stopped (Ctrl+C) and run again to carry on:
+
+```
+cd maker
+python -m maker.run path/to/lecture.mp4 --notes path/to/notes.pdf --id dsa-3
+```
+
+It runs transcribe, stills, notes and sources in order, and keeps each step's state in
+`work/<lecture-id>/job.json`. A finished step is skipped next time unless its input file or
+its settings changed; then that step and every later one run again.
+
 The maker also needs **ffmpeg** (reads the sound from videos):
 `winget install --id Gyan.FFmpeg -e` on Windows, `brew install ffmpeg` on macOS,
 `sudo apt install ffmpeg` on Linux. Open a new terminal afterwards.
@@ -76,6 +87,18 @@ python -m maker.stills path/to/lecture.mp4 --max-gap 20     # board lectures
 
 This writes `work/<lecture-id>/stills/still-NNN.jpg` and `work/<lecture-id>/stills.json` (each
 still's id, the time it appeared and its file). Thresholds are in `maker/settings.toml`.
+
+Read the notes (PDF) and combine everything into one record of small chunks:
+
+```
+python -m maker.notes path/to/notes.pdf --id <lecture-id>   # warns about pages with no text
+python -m maker.sources <lecture-id>                        # writes work/<lecture-id>/sources.json
+python -m maker.chunk <lecture-id>                          # list every chunk
+python -m maker.chunk <lecture-id> transcript-007           # one chunk and where it came from
+```
+
+Use the same `--id` for a lecture's video and notes. Chunk ids look like `transcript-007`
+(speech), `still-003` (picture) and `notes-p4-2` (notes page 4, part 2).
 
 Check a lesson file:
 
