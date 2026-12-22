@@ -27,8 +27,13 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: '3.13'
+          cache: pip
+          cache-dependency-path: maker/requirements.txt
+      - name: Install ffmpeg
+        run: sudo apt-get update && sudo apt-get install -y ffmpeg
       - name: Install maker packages
-        run: pip install -r maker/requirements.txt
+        # The CPU-only build of torch (for Whisper) is far smaller than the default.
+        run: pip install -r maker/requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu
       - name: Maker tests
         working-directory: maker
         run: pytest

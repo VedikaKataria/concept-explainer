@@ -52,6 +52,31 @@ pip install -r requirements.txt
 pytest
 ```
 
+The maker also needs **ffmpeg** (reads the sound from videos):
+`winget install --id Gyan.FFmpeg -e` on Windows, `brew install ffmpeg` on macOS,
+`sudo apt install ffmpeg` on Linux. Open a new terminal afterwards.
+
+Transcribe a lecture on this computer with Whisper (the model is downloaded once, then works offline):
+
+```
+cd maker
+python -m maker.transcribe path/to/lecture.mp4            # id made from the file name
+python -m maker.transcribe lecture.mp4 --id dsa-lecture-3 --model small --language en
+```
+
+This writes `work/<lecture-id>/audio.wav` and `work/<lecture-id>/transcript.json` (segments with
+`start`, `end` in seconds and `text`). The default model and language are in `maker/settings.toml`.
+
+Save a picture each time the slide or board changes:
+
+```
+python -m maker.stills path/to/lecture.mp4                  # slides
+python -m maker.stills path/to/lecture.mp4 --max-gap 20     # board lectures
+```
+
+This writes `work/<lecture-id>/stills/still-NNN.jpg` and `work/<lecture-id>/stills.json` (each
+still's id, the time it appeared and its file). Thresholds are in `maker/settings.toml`.
+
 Check a lesson file:
 
 ```

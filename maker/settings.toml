@@ -1,0 +1,33 @@
+# Settings for the maker. Flags on the command line override these.
+
+[transcribe]
+# Whisper model size: tiny, base, small, medium, large or turbo.
+# Bigger is more accurate but slower and needs more memory. Start small.
+model = "base"
+
+# Spoken language code, e.g. "en". Leave empty to let Whisper detect it.
+language = ""
+
+# Time each word, so a segment starts when its first word is spoken (within
+# about 0.4 s) instead of at the silence before it (up to 1.6 s early).
+# About 60% slower. Set to false for a quicker, rougher run.
+word_timestamps = true
+
+[stills]
+# Look at one frame every this many seconds.
+interval_seconds = 2
+
+# How much of the picture must change for a new still, from 0 to 1.
+# 0.02 = 2%. Changing a text slide changes only about 5% of the picture, so keep
+# this low. Lower catches smaller changes (and more near copies); higher misses slides.
+change_threshold = 0.02
+
+# How many frames in a row must look alike before the picture counts as settled.
+# With interval 2 s, 3 frames = calm for 4 s. A lecturer walking past is not calm.
+settle_samples = 3
+
+# For board lectures: after this many seconds with no new still, save the next
+# settled frame if anything changed at all (0.5% is enough: about one chalk line).
+# 0 = off, best for slides. For boards try 20: in a test board lecture it caught
+# every moment the lecturer stepped aside; 30 missed the final board.
+max_gap_seconds = 0

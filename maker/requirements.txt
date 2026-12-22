@@ -1,2 +1,4 @@
 pytest
 jsonschema
+numpy
+openai-whisper
