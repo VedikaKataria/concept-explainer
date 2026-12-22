@@ -1,0 +1,38 @@
+# Secrets
+.env
+.env.*
+
+# Maker working files, videos and transcripts
+work/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.m4a
+*.mp3
+*.wav
+transcripts/
+
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Node / Vite
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Editors and OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Logs and local files
+*.log
+*.local
+
+# Made before each web build from web/public/lessons/
+web/public/lesson-list.json

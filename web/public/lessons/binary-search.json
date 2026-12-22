@@ -1,0 +1,133 @@
+{
+  "id": "binary-search",
+  "title": "Finding a value: one by one, or by halving",
+  "subject": "Data structures and algorithms",
+  "sources": [
+    {
+      "id": "builder-notes",
+      "kind": "notes",
+      "title": "Searching a list (builder's own notes)",
+      "credit": "Written by the builder of this app"
+    }
+  ],
+  "ideas": [
+    {
+      "id": "one-by-one",
+      "title": "Checking one by one",
+      "explanation": "The simplest way to find a value is to start at the first box and look at each box in turn until you find it or run out of boxes. This is called linear search. It works on any list, sorted or not, because it never makes a guess about where the value might be. The cost is time: if the value is in the last box, or not there at all, you have to look at every box. For a list of n values that can mean n checks.",
+      "sourceRefs": [{ "sourceId": "builder-notes", "page": 1 }],
+      "graphic": {
+        "type": "array-search",
+        "data": {
+          "values": [7, 3, 9, 1, 5, 8, 2, 6],
+          "target": 5,
+          "algorithm": "linear"
+        }
+      },
+      "question": {
+        "prompt": "You search a list of 8 values one by one. What is the largest number of checks you might need?",
+        "options": [
+          {
+            "text": "8",
+            "correct": true,
+            "feedback": "Right. If the value is in the last box, or missing, you look at all 8 boxes before you can stop."
+          },
+          {
+            "text": "4",
+            "correct": false,
+            "feedback": "4 would mean you could skip half the list. Checking one by one never skips a box, so it cannot rule out half at once."
+          },
+          {
+            "text": "1",
+            "correct": false,
+            "feedback": "1 check is the best case, when the value happens to be in the first box. The question asks for the worst case."
+          },
+          {
+            "text": "9",
+            "correct": false,
+            "feedback": "There are only 8 boxes, and each is checked at most once. After the 8th check there is nothing left to look at."
+          }
+        ]
+      }
+    },
+    {
+      "id": "halving-sorted",
+      "title": "Halving a sorted list",
+      "explanation": "If the list is sorted from smallest to largest, you can do much better. Look at the middle box. If it holds the value, you are done. If the value you want is bigger, it can only be to the right, so the whole left half is ruled out in one check. If it is smaller, the right half is ruled out. Repeat on the half that is left. This is binary search. Each check halves what remains, so 16 values shrink to 8, 4, 2 and then 1: about five checks instead of sixteen. Doubling the list adds only one more check.",
+      "sourceRefs": [{ "sourceId": "builder-notes", "page": 2 }],
+      "graphic": {
+        "type": "array-search",
+        "data": {
+          "values": [3, 7, 11, 15, 19, 23, 27, 31, 35, 39, 43, 47, 51, 55, 59, 63],
+          "target": 63,
+          "algorithm": "binary"
+        }
+      },
+      "question": {
+        "prompt": "The list holds 16 sorted values and you search for the last one, 63, by halving. When the middle falls between two boxes you take the left one. How many checks does it take?",
+        "options": [
+          {
+            "text": "5",
+            "correct": true,
+            "feedback": "Right. The checks land on positions 7, 11, 13, 14 and 15. Each one rules out everything to its left, and the fifth finds 63."
+          },
+          {
+            "text": "16",
+            "correct": false,
+            "feedback": "16 is what checking one by one would take. Halving looks at the middle first, so one check removes 8 boxes at once."
+          },
+          {
+            "text": "8",
+            "correct": false,
+            "feedback": "After one check, 8 boxes are left, but you do not then check those one by one. You halve again, and again."
+          },
+          {
+            "text": "4",
+            "correct": false,
+            "feedback": "16 to 8 to 4 to 2 to 1 is four halvings, but the single box that is left still has to be checked. That is the fifth check."
+          }
+        ]
+      }
+    },
+    {
+      "id": "why-sorted",
+      "title": "Why the list must be sorted",
+      "explanation": "Halving only works because of a promise: everything to the left of a box is smaller, and everything to the right is bigger. That promise is what lets one check throw away half the list. If the list is not sorted, the promise is false. Binary search still runs and still gives an answer, but it may throw away the half that held the value and wrongly report that the value is not there. Nothing crashes, which makes the mistake easy to miss. Sort the list first, or use linear search.",
+      "sourceRefs": [{ "sourceId": "builder-notes", "page": 3 }],
+      "graphic": {
+        "type": "array-search",
+        "data": {
+          "values": [12, 3, 25, 7, 40, 18, 9, 31],
+          "target": 40,
+          "algorithm": "binary",
+          "allowUnsorted": true
+        }
+      },
+      "question": {
+        "prompt": "This list is not sorted, but you search it for 40 by halving anyway. 40 is in the list. What happens?",
+        "options": [
+          {
+            "text": "It reports that 40 is not in the list",
+            "correct": true,
+            "feedback": "Right. The first check sees 7, so it moves right. The second sees 18 and, believing the list is sorted, throws away everything to its left, including 40. The search then ends empty-handed."
+          },
+          {
+            "text": "It finds 40, just more slowly",
+            "correct": false,
+            "feedback": "Halving never goes back to a part it has ruled out. Once 40's position is thrown away, no amount of extra checks will reach it."
+          },
+          {
+            "text": "It finds 40 as quickly as on a sorted list",
+            "correct": false,
+            "feedback": "Speed is not the problem. Each check decides which half to drop by assuming the list is sorted, so on this list it can drop the wrong half."
+          },
+          {
+            "text": "It stops with an error",
+            "correct": false,
+            "feedback": "Nothing checks that the list is sorted, so there is no error. It quietly gives a wrong answer, which is more dangerous."
+          }
+        ]
+      }
+    }
+  ]
+}

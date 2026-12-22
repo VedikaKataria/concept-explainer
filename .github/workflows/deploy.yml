@@ -1,0 +1,73 @@
+# Runs every test, then publishes web/ to GitHub Pages.
+# Runs on each push to main, or by hand from the Actions tab.
+name: Test and publish
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+# Never run two publishes at once; let a running one finish.
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      # Maker (Python): unit tests, then check every lesson file
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - name: Install maker packages
+        run: pip install -r maker/requirements.txt
+      - name: Maker tests
+        working-directory: maker
+        run: pytest
+      - name: Validate every lesson
+        working-directory: maker
+        run: |
+          for f in ../web/public/lessons/*.json; do
+            python -m maker.validate "$f"
+          done
+
+      # Web (React): tests, then build for /<repository-name>/
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install web packages
+        working-directory: web
+        run: npm ci
+      - name: Web tests
+        working-directory: web
+        run: npm test
+      - name: Build
+        working-directory: web
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}/
+        run: npm run build
+
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: web/dist
+
+  publish:
+    needs: test-and-build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

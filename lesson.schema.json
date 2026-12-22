@@ -1,0 +1,128 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "lesson.schema.json",
+  "title": "Lesson",
+  "description": "One interactive lesson. The only file shared by maker/ and web/. Rules a schema cannot express well (unique ids, sourceIds that exist, exactly one correct option, sorted values for binary search, startSeconds vs page) are checked by maker/maker/validate.py.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["id", "title", "subject", "sources", "ideas"],
+  "properties": {
+    "id": { "$ref": "#/$defs/id" },
+    "title": { "$ref": "#/$defs/text" },
+    "subject": { "$ref": "#/$defs/text" },
+    "sources": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "$ref": "#/$defs/source" }
+    },
+    "ideas": {
+      "type": "array",
+      "minItems": 1,
+      "maxItems": 6,
+      "items": { "$ref": "#/$defs/idea" }
+    }
+  },
+  "$defs": {
+    "id": {
+      "description": "Lower-case letters, digits and hyphens, e.g. halving-sorted.",
+      "type": "string",
+      "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+    },
+    "text": { "type": "string", "minLength": 1 },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "kind", "title"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "kind": { "enum": ["video", "notes"] },
+        "title": { "$ref": "#/$defs/text" },
+        "url": { "type": "string", "pattern": "^https?://" },
+        "credit": { "$ref": "#/$defs/text" },
+        "licence": { "$ref": "#/$defs/text" }
+      }
+    },
+    "sourceRef": {
+      "description": "Where an idea came from. Use startSeconds for a video source, page for a notes source.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["sourceId"],
+      "properties": {
+        "sourceId": { "$ref": "#/$defs/id" },
+        "startSeconds": { "type": "number", "minimum": 0 },
+        "page": { "type": "integer", "minimum": 1 }
+      }
+    },
+    "idea": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "title", "explanation", "sourceRefs", "graphic", "question"],
+      "properties": {
+        "id": { "$ref": "#/$defs/id" },
+        "title": { "$ref": "#/$defs/text" },
+        "explanation": { "$ref": "#/$defs/text" },
+        "sourceRefs": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/sourceRef" }
+        },
+        "graphic": { "$ref": "#/$defs/graphic" },
+        "question": { "$ref": "#/$defs/question" }
+      }
+    },
+    "graphic": {
+      "description": "One graphic. Only array-search exists so far; later types are added here.",
+      "$ref": "#/$defs/arraySearchGraphic"
+    },
+    "arraySearchGraphic": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["type", "data"],
+      "properties": {
+        "type": { "const": "array-search" },
+        "data": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": ["values", "target", "algorithm"],
+          "properties": {
+            "values": {
+              "type": "array",
+              "minItems": 1,
+              "items": { "type": "number" }
+            },
+            "target": { "type": "number" },
+            "algorithm": { "enum": ["linear", "binary"] },
+            "allowUnsorted": {
+              "description": "Set to true only to show deliberately what goes wrong when binary search is used on an unsorted list.",
+              "type": "boolean"
+            }
+          }
+        }
+      }
+    },
+    "question": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["prompt", "options"],
+      "properties": {
+        "prompt": { "$ref": "#/$defs/text" },
+        "options": {
+          "type": "array",
+          "minItems": 2,
+          "maxItems": 4,
+          "items": { "$ref": "#/$defs/option" }
+        }
+      }
+    },
+    "option": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["text", "correct", "feedback"],
+      "properties": {
+        "text": { "$ref": "#/$defs/text" },
+        "correct": { "type": "boolean" },
+        "feedback": { "$ref": "#/$defs/text" }
+      }
+    }
+  }
+}
