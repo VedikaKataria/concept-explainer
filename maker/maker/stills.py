@@ -105,7 +105,7 @@ def sample_frames(video, interval):
            "-vf", f"fps=1/{interval},scale={SMALL_W}:{SMALL_H}:flags=area,format=gray",
            "-f", "rawvideo", "-"]
     size = SMALL_W * SMALL_H
-    with subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
+    with subprocess.Popen(cmd, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=subprocess.PIPE) as proc:
         n = 0
         while True:
             data = proc.stdout.read(size)
@@ -155,7 +155,8 @@ def extract_stills(video, lecture_id=None, interval=2.0, change_threshold=0.02, 
 
     chosen = choose_stills(frames_with_progress(), change_threshold, settle_samples, max_gap_seconds)
     if not chosen:
-        raise MakerError("No settled picture was found. Is the video blank, or always moving?")
+        # For example an animated background. The speech can still support a lesson.
+        print("warning: the picture is blank or never stops moving, so no stills were saved.")
 
     out_dir = Path(work_root) / lecture_id
     stills_dir = out_dir / "stills"

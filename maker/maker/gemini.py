@@ -21,7 +21,7 @@ from maker.settings import MAKER_DIR
 
 URL = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
 KEY_NAME = "GEMINI_API_KEY"
-TRY_AGAIN = {429, 500, 503, 504}  # too many requests, or a problem at Google's end
+TRY_AGAIN = {0, 429, 500, 503, 504}  # no answer in time, too many requests, or a problem at Google's end
 WAITS = (20, 60)  # seconds to wait before each new try
 CHARS_PER_TOKEN = 4  # rough rule for English
 TOKENS_PER_IMAGE = 1100  # about four 768x768 tiles of 258 tokens
@@ -39,7 +39,7 @@ def read_key(env_file=MAKER_DIR / ".env", environ=os.environ):
     raise ModelError(f"No {KEY_NAME} found. Put a line {KEY_NAME}=your-key in {env_file}")
 
 
-def post_json(url, headers, body, timeout=300):
+def post_json(url, headers, body, timeout=150):
     """Send JSON, return (status, reply as a dict). Status 0 means no connection."""
     request = urllib.request.Request(url, data=json.dumps(body).encode("utf-8"), method="POST",
                                      headers={"Content-Type": "application/json", **headers})
@@ -148,10 +148,13 @@ class GeminiModel:
             status, data = self.send(URL.format(model=self.name), {"x-goog-api-key": key}, body)
             if status == 200:
                 return read_reply(data)
+            message = data.get("error", {}).get("message", "no details given").replace(key, "(key hidden)")
+            if status == 429 and "per day" in message:
+                raise ModelError("Today's free Gemini requests are used up. They come back at midnight Pacific "
+                                 "time. Run the same command again then: finished steps are kept.")
             if status not in TRY_AGAIN or wait is None:
                 break
-            print(f"    Gemini is busy or limiting requests ({status}). Trying again in {wait} s.")
+            print(f"    Gemini is busy, limiting requests or not answering ({status or 'no answer'}). Trying again in {wait} s.")
             self.sleep(wait)
 
-        message = data.get("error", {}).get("message", "no details given").replace(key, "(key hidden)")
         raise ModelError(f"Gemini refused the request ({status or 'no connection'}): {message}")

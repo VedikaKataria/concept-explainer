@@ -173,3 +173,13 @@ def test_real_video_with_three_slides(tmp_path):
     # Running again replaces the stills rather than piling up more.
     extract_stills(video, work_root=tmp_path / "work")
     assert len(list((out.parent / "stills").glob("*.jpg"))) == 3
+
+
+@needs_ffmpeg
+def test_a_picture_that_never_settles_gives_no_stills_but_does_not_stop_the_job(tmp_path, capsys):
+    video = tmp_path / "moving.mp4"
+    subprocess.run(["ffmpeg", "-y", "-v", "error", "-f", "lavfi", "-i", "color=black:size=160x90:rate=5:duration=8",
+                    "-pix_fmt", "yuv420p", str(video)], check=True)
+    out = extract_stills(video, work_root=tmp_path / "work")
+    assert json.loads(out.read_text(encoding="utf-8"))["stills"] == []
+    assert "no stills were saved" in capsys.readouterr().out

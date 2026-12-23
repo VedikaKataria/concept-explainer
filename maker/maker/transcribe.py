@@ -15,7 +15,7 @@ import re
 import sys
 from pathlib import Path
 
-from maker.files import write_json_atomic
+from maker.files import replace_file, write_json_atomic
 from maker.settings import WORK_ROOT, load_settings
 from maker.video import MakerError, check_lecture_id, check_tools, lecture_id_from_path, run
 
@@ -82,7 +82,7 @@ def extract_audio(video, wav):
                   "-vn", "-ac", "1", "-ar", "16000", "-c:a", "pcm_s16le", str(temp)])
     if result.returncode != 0:
         raise MakerError(f"ffmpeg could not extract the audio: {result.stderr.strip()[-300:]}")
-    temp.replace(wav)
+    replace_file(temp, wav)
 
 
 # --- Whisper ---

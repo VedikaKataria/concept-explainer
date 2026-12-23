@@ -17,6 +17,7 @@ from pathlib import Path
 from urllib.parse import unquote, urlsplit
 
 from maker.details import load_details, save_details
+from maker.files import replace_file
 from maker.gemini import describe_estimate
 from maker.ideas import read_json
 from maker.publish import LESSONS_DIR, publish, reasons_not_to_publish
@@ -96,7 +97,7 @@ class Lectures:
         for old in uploads.glob(f"{kind}.*"):
             if old != temp:
                 old.unlink()
-        temp.replace(uploads / f"{kind}{extension}")
+        replace_file(temp, uploads / f"{kind}{extension}")
 
     # --- the job, in the background ---
 

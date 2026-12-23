@@ -37,6 +37,7 @@ max_gap_seconds = 0
 name = "gemini-3.8-flash"
 
 # The most requests one run may send, counting every retry. A normal lecture needs 4 to 6.
+# The free tier allows 20 requests a day for this model (seen on 23 December 2026).
 max_calls = 12
 
 # The longest answer allowed per call, including the model's thinking.

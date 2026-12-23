@@ -25,7 +25,7 @@ def check_lecture_id(lecture_id):
 
 
 def run(cmd):
-    return subprocess.run(cmd, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    return subprocess.run(cmd, stdin=subprocess.DEVNULL, capture_output=True, text=True, encoding="utf-8", errors="replace")
 
 
 def check_tools(which=shutil.which):

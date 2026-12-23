@@ -2,7 +2,7 @@ import json
 
 import pytest
 
-from maker.files import file_fingerprint, write_json_atomic
+from maker.files import file_fingerprint, replace_file, write_json_atomic
 from maker.run import run_job
 from maker.video import MakerError
 
@@ -140,3 +140,23 @@ def test_file_fingerprint_changes_with_the_bytes(tmp_path):
     assert file_fingerprint(f) == first
     f.write_bytes(b"two")
     assert file_fingerprint(f) != first
+
+
+class LockedFile:
+    """A file another program holds open for the first few tries."""
+
+    def __init__(self, locked_tries):
+        self.locked_tries, self.tries = locked_tries, 0
+
+    def replace(self, path):
+        self.tries += 1
+        if self.tries <= self.locked_tries:
+            raise PermissionError("in use")
+
+
+def test_a_file_locked_for_a_moment_is_tried_again():
+    waits = []
+    replace_file(LockedFile(2), "x", sleep=waits.append)
+    assert len(waits) == 2
+    with pytest.raises(PermissionError):
+        replace_file(LockedFile(99), "x", tries=3, sleep=waits.append)

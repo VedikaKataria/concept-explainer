@@ -72,6 +72,20 @@ def test_busy_is_tried_again_after_a_wait():
     assert google.waits == [20]
 
 
+def test_a_request_that_stalls_is_tried_again_and_counted():
+    google = FakeGoogle((0, {}), answer())
+    model = google.model()
+    assert ask(model, "t", "i", "x", SCHEMA) == {"ok": True}
+    assert model.calls == 2
+
+
+def test_the_daily_limit_stops_at_once():
+    google = FakeGoogle((429, {"error": {"message": "requests per day limit exceeded"}}))
+    with pytest.raises(ModelError, match="used up"):
+        ask(google.model(), "t", "i", "x", SCHEMA)
+    assert len(google.sent) == 1 and google.waits == []
+
+
 def test_a_refusal_is_not_retried_hides_the_key_and_is_logged(tmp_path):
     google, log = FakeGoogle((400, {"error": {"message": f"API key not valid: {KEY}"}})), tmp_path / "c.jsonl"
     with pytest.raises(ModelError) as e:
