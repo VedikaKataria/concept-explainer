@@ -1,0 +1,109 @@
+/* Only what the maker screens add to the site's own styles (web/src/index.css). */
+
+[hidden] {
+  display: none !important;
+}
+
+.screens {
+  display: flex;
+  gap: 1rem;
+  margin-left: auto;
+}
+
+.screens a {
+  color: var(--accent);
+}
+
+.card {
+  margin-bottom: 1rem;
+  padding: 1rem 1.25rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fff;
+}
+
+.card h2 {
+  margin: 0;
+  font-size: 1.15rem;
+  overflow-wrap: anywhere;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.75rem;
+}
+
+.main-action {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+
+.form {
+  display: grid;
+  gap: 1rem;
+  max-width: 36rem;
+}
+
+.form label {
+  display: grid;
+  gap: 0.25rem;
+  font-weight: 600;
+}
+
+.form input {
+  width: 100%;
+  padding: 0.45rem;
+  border: 1px solid #888;
+  border-radius: 6px;
+  background: #fff;
+}
+
+.hint {
+  font-weight: 400;
+  font-size: 0.9rem;
+  color: var(--muted);
+}
+
+.steps {
+  margin: 1rem 0;
+  padding: 0;
+  list-style: none;
+}
+
+.steps li {
+  display: grid;
+  grid-template-columns: 6rem minmax(0, 1fr);
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.steps .done,
+.steps .running {
+  font-weight: 600;
+}
+
+.steps .done {
+  color: var(--found);
+}
+
+.steps .running {
+  color: var(--accent);
+}
+
+.steps .failed {
+  color: #b42318;
+  font-weight: 600;
+}
+
+.estimate {
+  white-space: pre-line;
+}
+
+.steps + button {
+  margin-bottom: 1rem;
+}

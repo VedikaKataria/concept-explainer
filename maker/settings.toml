@@ -31,3 +31,30 @@ settle_samples = 3
 # 0 = off, best for slides. For boards try 20: in a test board lecture it caught
 # every moment the lecturer stepped aside; 30 missed the final board.
 max_gap_seconds = 0
+
+[model]
+# The Gemini model that finds ideas, writes the lesson and checks it.
+name = "gemini-3.8-flash"
+
+# The most requests one run may send, counting every retry. A normal lecture needs 4 to 6.
+max_calls = 12
+
+# The longest answer allowed per call, including the model's thinking.
+max_output_tokens = 20000
+
+# How long it thinks before answering: low, medium or high.
+thinking_level = "medium"
+
+# The most stills to send with a lecture, spread evenly over it.
+max_images = 12
+
+# Used only for the cost estimate, if billing is on. These are the prices from
+# 1 January 2027; until then Google charges half. The free tier costs nothing.
+input_usd_per_million = 1.50
+output_usd_per_million = 7.50
+
+[app]
+# The local app: python -m maker.app
+port = 8420
+max_video_mb = 2000
+max_notes_mb = 50

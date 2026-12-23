@@ -23,8 +23,10 @@ from pathlib import Path
 
 from jsonschema import Draft202012Validator
 
+from maker.video import MakerError
 
-class ModelError(Exception):
+
+class ModelError(MakerError):
     """The model could not give a usable answer. The message says why."""
 
 
@@ -106,16 +108,21 @@ def ask(model, task, instructions, text, schema, images=(), log_path=None):
             request_text = (f"{text}\n\nYour previous reply could not be used: {error}.\n"
                             "Reply again with only JSON that matches the schema.")
         started = time.perf_counter()
-        reply = model.reply(task, instructions, request_text, images, schema)
+        try:
+            reply, failure = model.reply(task, instructions, request_text, images, schema), None
+        except ModelError as e:  # no answer at all: log it, then stop
+            reply, failure = Reply(""), e
         seconds = round(time.perf_counter() - started, 3)
 
-        data, error = parse_and_check(reply.text, schema)
+        data, error = (None, str(failure)) if failure else parse_and_check(reply.text, schema)
         log_call(log_path, {
             "time": datetime.now(timezone.utc).isoformat(timespec="seconds"),
             "task": task, "model": model.name, "attempt": attempt, "seconds": seconds,
             "inputTokens": reply.input_tokens, "outputTokens": reply.output_tokens,
             "ok": error is None, "error": error,
         })
+        if failure:
+            raise failure
         if error is None:
             return data
 

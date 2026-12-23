@@ -59,7 +59,7 @@ cd maker
 python -m maker.run path/to/lecture.mp4 --notes path/to/notes.pdf --id dsa-3
 ```
 
-It runs transcribe, stills, notes and sources in order, and keeps each step's state in
+It runs transcribe, stills, notes and sources in order, then the AI steps described below, and keeps each step's state in
 `work/<lecture-id>/job.json`. A finished step is skipped next time unless its input file or
 its settings changed; then that step and every later one run again.
 
@@ -100,11 +100,48 @@ python -m maker.chunk <lecture-id> transcript-007           # one chunk and wher
 Use the same `--id` for a lecture's video and notes. Chunk ids look like `transcript-007`
 (speech), `still-003` (picture) and `notes-p4-2` (notes page 4, part 2).
 
-Check a lesson file:
+Check a lesson file's format:
 
 ```
 cd maker
 python -m maker.validate ../web/public/lessons/binary-search.json
+```
+
+## Making a lesson with the AI model
+
+After the steps above, four more use Google's `gemini-3.8-flash`: **ideas**, **choose**, **write** and
+**check**. Put your key in `maker/.env` (git ignores it) as one line: `GEMINI_API_KEY=your-key`.
+
+**In the browser**, on your own computer:
+
+```
+cd web
+npm run build            # once, so finished lessons can be opened
+cd ../maker
+python -m maker.app      # then open http://127.0.0.1:8420
+```
+
+**Or in the terminal:**
+
+```
+python -m maker.run lecture.mp4 --id dsa-3 --title "Lecture 3" --credit "A. Teacher" --licence "CC BY 4.0" --url https://...
+python -m maker.publish dsa-3      # copies it to web/public/lessons/ if it passed its check
+```
+
+Add `--no-ai` to stop before anything is sent to the model.
+
+- Before the first call of a run, the size and highest cost are shown, and nothing is sent without a yes.
+- A run stops at `max_calls` requests (`maker/settings.toml`).
+- An idea whose chunk ids do not exist is rejected, so the model cannot invent a source.
+- An idea that no graphic fits is left out and reported.
+- Publishing is refused if a claim is unsupported, an answer is miscalculated, the lesson changed after its
+  check, or the licence is empty.
+- On Gemini's free tier, Google may use what you send to improve its products. Do not send private notes.
+
+Measure how well the checker works by planting deliberate mistakes (the file format is in `maker/maker/measure.py`):
+
+```
+python -m maker.measure path/to/mistakes.json
 ```
 
 ## Publishing to GitHub Pages
